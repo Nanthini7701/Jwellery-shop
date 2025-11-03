@@ -1,0 +1,211 @@
+{% extends 'jwellery/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  /* Elegant luxury checkout theme */
+  body {
+    background-color: #fffaf3;
+  }
+
+  .checkout-container {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px 50px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+    animation: fadeIn 1s ease-in-out;
+    position: relative;
+    z-index: 1;
+  }
+
+  .checkout-title {
+    font-family: "Playfair Display", serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #d4af37;
+    text-shadow: 1px 1px 5px rgba(212, 175, 55, 0.3);
+  }
+
+  .checkout-subtitle {
+    font-size: 1rem;
+    color: #6b5b00;
+    margin-bottom: 20px;
+  }
+
+  .form-control {
+    border-radius: 10px;
+    border: 1px solid #f2d16b;
+    box-shadow: inset 0 0 4px rgba(212, 175, 55, 0.2);
+  }
+
+  .form-control:focus {
+    border-color: #d4af37;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+  }
+
+  .btn-gold {
+    background: linear-gradient(to right, #d4af37, #c89b2b);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 25px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+  }
+
+  .btn-gold:hover {
+    background: linear-gradient(to right, #e8c14d, #d4af37);
+    transform: scale(1.05);
+  }
+
+  .checkout-img {
+    width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 4px 25px rgba(212, 175, 55, 0.3);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .thank-text {
+    color: #856300;
+    font-weight: 500;
+    font-style: italic;
+    margin-top: 15px;
+  }
+
+  /* Success animation popup */
+  .success-popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.95);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    animation: fadeIn 0.8s ease-in-out;
+  }
+
+  .success-popup.active {
+    display: flex;
+  }
+
+  .checkmark {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: block;
+    stroke-width: 4;
+    stroke: #d4af37;
+    stroke-miterlimit: 10;
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+    margin-bottom: 20px;
+    animation: scaleIn 0.6s ease-in-out forwards;
+  }
+
+  svg.checkmark path {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: draw 1s ease-in-out forwards 0.5s;
+  }
+
+  .success-popup h3 {
+    color: #b8912f;
+    font-family: "Playfair Display", serif;
+    font-weight: 700;
+  }
+
+  .success-popup p {
+    color: #6b5b00;
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+
+  @keyframes float {
+    0%, 100% {transform: translateY(0);}
+    50% {transform: translateY(-10px);}
+  }
+</style>
+
+<div class="container my-5">
+  <div class="row justify-content-center align-items-center g-5">
+    
+    <!-- Checkout Form -->
+    <div class="col-lg-6">
+      <div class="checkout-container">
+        <h2 class="checkout-title text-center mb-3">
+          <i class="bi bi-bag-heart-fill me-2"></i>Secure Checkout
+        </h2>
+        <p class="checkout-subtitle text-center">Complete your order and make your jewels shine!</p>
+
+        <form id="checkoutForm" method="post" novalidate>
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn-gold w-100 mt-3">
+            <i class="bi bi-gem me-2"></i>Place Order
+          </button>
+        </form>
+
+        <p class="thank-text text-center mt-4">
+          <i class="bi bi-shield-check"></i> 100% Secure & Safe Checkout
+        </p>
+      </div>
+    </div>
+
+    <!-- Side Image -->
+    <div class="col-lg-5 text-center">
+      <img src="{% static 'images/checkout_jewel.avif' %}" alt="Jewellery Checkout" class="checkout-img">
+    </div>
+  </div>
+</div>
+
+<!-- Success Animation Popup -->
+<div class="success-popup" id="successPopup">
+  <svg class="checkmark" viewBox="0 0 52 52">
+    <path fill="none" d="M14 27l7 7 16-16"/>
+  </svg>
+  <h3>Order Confirmed!</h3>
+  <p>Your dazzling jewels are on their way ✨</p>
+  <a href="{% url 'jwellery:home' %}" class="btn-gold mt-3">
+    <i class="bi bi-arrow-left"></i> Back to Shop
+  </a>
+</div>
+
+<script>
+  // Show success popup animation when form is submitted
+  const form = document.getElementById("checkoutForm");
+  const popup = document.getElementById("successPopup");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    popup.classList.add("active");
+
+    // Simulate order confirmation and redirect
+    setTimeout(() => {
+      window.location.href = "{% url 'jwellery:home' %}";
+    }, 4000);
+  });
+</script>
+{% endblock %}
